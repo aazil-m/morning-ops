@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f2">
+  <meta name="description" content="A daily operations dashboard for service usage, errors, and cost.">
+  <title>Morning Ops · Service overview</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Morning Ops</div>
+      <div class="snapshot" id="snapshot">Usage snapshot</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Service overview</h1>
+      <p id="summary">Review traffic, errors, and spend across your services.</p>
+    </div>
+
+    <form class="filters" id="filters" aria-label="Dashboard filters">
+      <label class="control service">Service<select id="service" name="service"><option value="">All services</option></select></label>
+      <label class="control">From<input type="date" id="from" name="from" required></label>
+      <label class="control">To<input type="date" id="to" name="to" required></label>
+      <label class="control search-control">Search<input type="search" name="q" id="query" placeholder="Service or region" maxlength="100" autocomplete="off"></label>
+      <button class="reset" id="reset" type="button" disabled>Reset</button>
+    </form>
+    <p class="status" id="status" role="status">Loading service usage…</p>
+
+    <div id="dashboard" hidden>
+      <aside class="alert" id="alert" aria-labelledby="alert-title" hidden>
+        <span class="alert-icon" aria-hidden="true">↗</span>
+        <div class="alert-copy">
+          <h2 id="alert-title"></h2>
+          <p id="alert-text"></p>
+        </div>
+        <button class="alert-action" id="alert-action" type="button">View service <span aria-hidden="true">→</span></button>
+      </aside>
+
+      <section aria-label="Usage totals" class="kpis">
+        <article class="card kpi">
+          <div class="kpi-label"><span class="kpi-icon traffic" aria-hidden="true">▥</span><h2>Total requests</h2></div>
+          <strong id="total-requests">—</strong>
+          <p id="requests-detail"></p>
+        </article>
+        <article class="card kpi">
+          <div class="kpi-label"><span class="kpi-icon failure" aria-hidden="true">!</span><h2>Error rate</h2></div>
+          <strong id="total-errors">—</strong>
+          <p id="errors-detail"></p>
+        </article>
+        <article class="card kpi">
+          <div class="kpi-label"><span class="kpi-icon money" aria-hidden="true">$</span><h2>Recorded cost</h2></div>
+          <strong id="total-cost">—</strong>
+          <p id="cost-detail"></p>
+        </article>
+      </section>
+
+      <section class="card trend" aria-labelledby="trend-title">
+        <div class="section-head">
+          <div><h2 id="trend-title">Daily trend</h2><p id="chart-description">Errors as a share of requests each day.</p></div>
+          <div class="switch" role="group" aria-label="Chart metric">
+            <button type="button" data-metric="errorRate" aria-pressed="true">Error rate</button>
+            <button type="button" data-metric="requests" aria-pressed="false">Requests</button>
+          </div>
+        </div>
+        <div class="chart" id="chart">
+          <canvas id="plot" tabindex="0" aria-label="Daily trend chart" aria-describedby="chart-description chart-help">
+            Open the daily values table for the underlying data.
+          </canvas>
+          <span id="chart-help" class="sr-only">Use the left and right arrow keys to read each day, or open the daily values table.</span>
+          <div class="tooltip" id="tooltip" aria-hidden="true" hidden></div>
+          <span class="sr-only" id="point-announcement" aria-live="polite"></span>
+        </div>
+        <details class="daily-values" id="daily-values">
+          <summary>Daily values</summary>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Daily values">
+            <table>
+              <thead><tr><th scope="col">Date</th><th scope="col">Requests</th><th scope="col">Errors</th><th scope="col">Error rate</th></tr></thead>
+              <tbody id="daily-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <section class="card breakdown" aria-labelledby="breakdown-title">
+        <div class="section-head">
+          <div><h2 id="breakdown-title">Service breakdown</h2><p>Sorted by failed requests. Change compares the last two weeks in view.</p></div>
+          <span class="count" id="service-count"></span>
+        </div>
+        <div class="table-scroll" tabindex="0" role="region" aria-label="Service breakdown">
+          <table>
+            <thead><tr><th scope="col">Service</th><th scope="col">Requests</th><th scope="col">Failed</th><th scope="col">Error rate</th><th scope="col">7-day change</th><th scope="col">Recorded cost</th></tr></thead>
+            <tbody id="service-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <details class="quality">
+        <summary>About this data</summary>
+        <ul id="quality-list"></ul>
+        <p>Rates are total errors divided by total requests. Week-over-week changes use unrounded rates and require both seven-day periods to have complete daily reporting for the regions in view. The alert flags the largest increase of at least 0.50 percentage points.</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
